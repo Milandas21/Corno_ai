@@ -69,11 +69,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import com.example.R
 import com.example.data.media.ImageCodec
+import com.example.data.model.AiModelPreset
 import com.example.data.model.ChatMessage
 import com.example.data.model.MessageRole
-import com.example.data.model.OpenAiModelPreset
+import com.example.ui.theme.CornoElectricViolet
+import com.example.ui.theme.CornoLogoShowcaseBg
+import com.example.ui.theme.CornoLogoShowcaseEdge
+import com.example.ui.theme.CornoLuminousCyan
 
 @Composable
 fun EditorialWelcomeCanvas(
@@ -95,47 +101,53 @@ fun EditorialWelcomeCanvas(
             modifier = Modifier.widthIn(max = 680.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            // Subtle editorial hero vignette
+            // Corno AI Brand Showcase Banner
             Surface(
                 shape = RoundedCornerShape(22.dp),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                color = CornoLogoShowcaseBg,
+                border = BorderStroke(1.dp, CornoLogoShowcaseEdge),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Box {
-                    Image(
-                        painter = painterResource(id = R.drawable.img_editorial_hero_1796622842097),
-                        contentDescription = stringResource(R.string.auth_hero_content_desc),
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(140.dp)
-                    )
-                    Surface(
-                        shape = RoundedCornerShape(999.dp),
-                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                        modifier = Modifier
-                            .align(Alignment.BottomStart)
-                            .padding(14.dp)
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.AutoAwesome,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(14.dp)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(148.dp)
+                        .clip(RoundedCornerShape(22.dp))
+                        .drawBehind {
+                            drawCircle(
+                                brush = Brush.radialGradient(
+                                    colors = listOf(
+                                        CornoElectricViolet.copy(alpha = 0.28f),
+                                        CornoLogoShowcaseBg.copy(alpha = 0f)
+                                    ),
+                                    center = Offset(size.width * 0.22f, size.height * 0.2f),
+                                    radius = size.width * 0.55f
+                                ),
+                                radius = size.width * 0.55f,
+                                center = Offset(size.width * 0.22f, size.height * 0.2f)
                             )
-                            Text(
-                                text = stringResource(R.string.welcome_eyebrow),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary
+                            drawCircle(
+                                brush = Brush.radialGradient(
+                                    colors = listOf(
+                                        CornoLuminousCyan.copy(alpha = 0.24f),
+                                        CornoLogoShowcaseBg.copy(alpha = 0f)
+                                    ),
+                                    center = Offset(size.width * 0.82f, size.height * 0.82f),
+                                    radius = size.width * 0.5f
+                                ),
+                                radius = size.width * 0.5f,
+                                center = Offset(size.width * 0.82f, size.height * 0.82f)
                             )
                         }
-                    }
+                        .padding(horizontal = 28.dp, vertical = 18.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.corno_ai_logo),
+                        contentDescription = stringResource(R.string.auth_hero_content_desc),
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.fillMaxSize()
+                    )
                 }
             }
 
@@ -161,7 +173,7 @@ fun EditorialWelcomeCanvas(
                     StarterCard(
                         icon = Icons.Rounded.Image,
                         title = "Analyze a photo",
-                        subtitle = "Upload an image for GPT-4o vision insights",
+                        subtitle = "Upload an image for Corno Pro vision insights",
                         onClick = onStarterAttachPhoto,
                         modifier = Modifier
                             .weight(1f)
@@ -170,10 +182,10 @@ fun EditorialWelcomeCanvas(
                     StarterCard(
                         icon = Icons.Rounded.Palette,
                         title = "Create artwork",
-                        subtitle = "Generate a botanical stone courtyard in DALL·E 3",
+                        subtitle = "Generate luminous violet & cyan glass art in Corno Studio",
                         onClick = {
                             onStarterCreateImage(
-                                "Minimalist editorial architectural watercolor of a sunlit warm stone courtyard with deep emerald olive trees, soft morning shadows"
+                                "Futuristic minimalist glass sculpture glowing with electric violet and luminous cyan light arcs in a serene midnight studio"
                             )
                         },
                         modifier = Modifier
@@ -394,32 +406,34 @@ private fun AssistantMessageBlock(
 ) {
     val clipboard = LocalClipboardManager.current
     val modelBadge = when (message.modelId) {
-        "dall-e-3" -> "DALL·E 3"
-        else -> OpenAiModelPreset.fromId(message.modelId).displayName
+        AiModelPreset.IMAGE_MODEL_ID -> "Corno Studio"
+        "dall-e-3" -> "Image Studio"
+        else -> AiModelPreset.fromId(message.modelId).displayName
     }
 
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        // Editorial Assistant Header
+        // Corno AI Assistant Header
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Surface(
                 shape = CircleShape,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(26.dp)
+                color = CornoLogoShowcaseBg,
+                border = BorderStroke(1.dp, CornoLogoShowcaseEdge),
+                modifier = Modifier.size(28.dp)
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Rounded.AutoAwesome,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.size(14.dp)
-                    )
-                }
+                Image(
+                    painter = painterResource(id = R.drawable.corno_ai_mark),
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(4.dp)
+                )
             }
             Text(
                 text = stringResource(R.string.message_assistant),
@@ -547,7 +561,7 @@ private fun StreamingAssistantBlock(
         animationSpec = infiniteRepeatable(tween(520), RepeatMode.Reverse),
         label = "cursor_alpha"
     )
-    val modelLabel = OpenAiModelPreset.fromId(modelId).displayName
+    val modelLabel = AiModelPreset.fromId(modelId).displayName
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -559,17 +573,18 @@ private fun StreamingAssistantBlock(
         ) {
             Surface(
                 shape = CircleShape,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(26.dp)
+                color = CornoLogoShowcaseBg,
+                border = BorderStroke(1.dp, CornoLogoShowcaseEdge),
+                modifier = Modifier.size(28.dp)
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Rounded.AutoAwesome,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.size(14.dp)
-                    )
-                }
+                Image(
+                    painter = painterResource(id = R.drawable.corno_ai_mark),
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(4.dp)
+                )
             }
             Text(
                 text = stringResource(R.string.message_assistant),

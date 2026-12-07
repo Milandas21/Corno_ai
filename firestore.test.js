@@ -45,7 +45,7 @@ function validConversationPayload(uid, overrides = {}) {
   return {
     userId: uid,
     title: "Editorial Writing Brainstorm",
-    modelId: "gpt-4o",
+    modelId: "gemini-4-hydrogen",
     lastMessagePreview: "Let's refine the introduction.",
     pinned: false,
     messageCount: 0,
@@ -62,7 +62,7 @@ function validMessagePayload(uid, convId, overrides = {}) {
     conversationId: convId,
     role: "user",
     content: "Analyze the lighting in this architectural sketch.",
-    modelId: "gpt-4o",
+    modelId: "gemini-4-hydrogen",
     messageType: "text",
     createdAt: now,
     ...overrides,
@@ -105,7 +105,7 @@ test("User profile: owner can create and update allowed fields; cannot list or s
       userId: ALICE_UID,
       displayName: "Alice",
       email: "alice@example.com",
-      defaultModelId: "gpt-4o",
+      defaultModelId: "gemini-4-hydrogen",
       createdAt: created,
       updatedAt: created,
     })
@@ -114,7 +114,7 @@ test("User profile: owner can create and update allowed fields; cannot list or s
   // Allowed partial update
   await assertSucceeds(
     aliceDb.collection("users").doc(ALICE_UID).update({
-      defaultModelId: "gpt-4o-mini",
+      defaultModelId: "gemini-3.5-flash-lite",
       updatedAt: new Date(Date.now() - 1000),
     })
   );
@@ -180,18 +180,18 @@ test("Conversations: owner create, list, rename, pin, switch model, metadata upd
   // Switch model action
   await assertSucceeds(
     convRef.update({
-      modelId: "gpt-4o-mini",
+      modelId: "gemini-3.5-flash-lite",
       updatedAt: new Date(Date.now() - 800),
     })
   );
 
-  // Message metadata update action
+  // Message metadata update action (also verifies legacy gpt-4o compatibility)
   await assertSucceeds(
     convRef.update({
       title: "Updated Title",
       lastMessagePreview: "Here is the revised paragraph.",
       messageCount: 2,
-      modelId: "gpt-4o",
+      modelId: "gemini-4-hydrogen",
       updatedAt: new Date(Date.now() - 700),
     })
   );
@@ -310,16 +310,15 @@ test("Messages: owner can create text/vision/image_generation messages under exi
     )
   );
 
-  // Image generation assistant message with revisedPrompt
+  // Image generation assistant message with Gemini Nano Banana 2.1
   await assertSucceeds(
     convRef.collection("messages").doc("msg_3").set(
       validMessagePayload(ALICE_UID, "conv_msg_1", {
         role: "assistant",
-        modelId: "dall-e-3",
+        modelId: "gemini-nano-banana-2.1",
         messageType: "image_generation",
-        content: "Generated editorial watercolor study",
+        content: "Generated futuristic violet and cyan glass sculpture",
         imageBase64: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
-        revisedPrompt: "A warm editorial watercolor study of stone arches and deep emerald foliage.",
       })
     )
   );

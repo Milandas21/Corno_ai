@@ -73,6 +73,20 @@ object ImageCodec {
         }
     }
 
+    suspend fun compressBitmapForFirestore(bitmap: Bitmap): String = withContext(Dispatchers.IO) {
+        compressForFirestore(bitmap)
+    }
+
+    suspend fun decodeBitmapFromBase64(rawBase64: String?): Bitmap? = withContext(Dispatchers.IO) {
+        if (rawBase64.isNullOrBlank()) return@withContext null
+        try {
+            val bytes = Base64.decode(rawBase64, Base64.DEFAULT)
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     suspend fun compressBase64ForFirestore(rawBase64: String): String = withContext(Dispatchers.IO) {
         val bytes = Base64.decode(rawBase64, Base64.DEFAULT)
         val decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)

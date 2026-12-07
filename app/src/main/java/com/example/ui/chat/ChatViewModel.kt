@@ -5,27 +5,28 @@ import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.data.ai.AiStreamEvent
+import com.example.data.ai.FirebaseAiRepository
 import com.example.data.firestore.ChatHistoryRepository
 import com.example.data.media.ImageCodec
+import com.example.data.model.AiModelPreset
 import com.example.data.model.ChatMessage
 import com.example.data.model.Conversation
 import com.example.data.model.ConversationSnapshotBatch
 import com.example.data.model.MessageRole
 import com.example.data.model.MessageType
-import com.example.data.model.OpenAiModelPreset
 import com.example.data.model.PendingImageAttachment
 import com.example.data.model.SyncStatus
 import com.example.data.model.ThemePreference
 import com.example.data.model.UiState
 import com.example.data.network.NetworkMonitor
-import com.example.data.openai.OpenAiRepository
-import com.example.data.openai.OpenAiStreamEvent
 import com.example.data.prefs.AppPreferences
 import com.example.data.prefs.UserPreferencesRepository
 import com.google.firebase.firestore.FirebaseFirestoreException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -50,10 +51,9 @@ data class ComposerUiState(
     val isStreaming: Boolean = false,
     val isGeneratingImage: Boolean = false,
     val streamingText: String = "",
-    val streamingModelId: String = OpenAiModelPreset.GPT_4O.modelId,
+    val streamingModelId: String = AiModelPreset.GEMINI_4_HYDROGEN.modelId,
     val searchQuery: String = "",
-    val errorMessage: String? = null,
-    val isApiKeyConfigured: Boolean = true
+    val errorMessage: String? = null
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -62,7 +62,7 @@ class ChatViewModel(
     private val userDisplayName: String?,
     private val userEmail: String?,
     private val historyRepository: ChatHistoryRepository,
-    private val openAiRepository: OpenAiRepository,
+    private val aiRepository: FirebaseAiRepository,
     private val preferencesRepository: UserPreferencesRepository,
     private val networkMonitor: NetworkMonitor
 ) : ViewModel() {
@@ -70,9 +70,7 @@ class ChatViewModel(
     private val _activeConversationId = MutableStateFlow<String?>(null)
     val activeConversationId: StateFlow<String?> = _activeConversationId.asStateFlow()
 
-    private val _composerState = MutableStateFlow(
-        ComposerUiState(isApiKeyConfigured = openAiRepository.isApiKeyConfigured())
-    )
+    private val _composerState = MutableStateFlow(ComposerUiState())
     val composerState: StateFlow<ComposerUiState> = _composerState.asStateFlow()
 
     private val _autoReadEvents = MutableSharedFlow<Pair<String, String>>(extraBufferCapacity = 4)
@@ -199,13 +197,13 @@ class ChatViewModel(
                 errorMessage = null
             )
         }
-        val preset = OpenAiModelPreset.fromId(conversation.modelId)
+        val preset = AiModelPreset.fromId(conversation.modelId)
         viewModelScope.launch {
             preferencesRepository.setSelectedModel(preset)
         }
     }
 
-    fun selectModelPreset(preset: OpenAiModelPreset) {
+    fun selectModelPreset(preset: AiModelPreset) {
         viewModelScope.launch {
             preferencesRepository.setSelectedModel(preset)
             val convId = _activeConversationId.value
@@ -418,7 +416,7 @@ class ChatViewModel(
             } else {
                 runChatStream(
                     conversationId = conversationId,
-                    modelId = selectedModel.modelId,
+                    preset = selectedModel,
                     history = existingHistory,
                     prompt = effectivePrompt,
                     attachmentApiBase64 = attachment?.apiBase64
@@ -481,7 +479,7 @@ class ChatViewModel(
 
     private suspend fun runChatStream(
         conversationId: String,
-        modelId: String,
+        preset: AiModelPreset,
         history: List<ChatMessage>,
         prompt: String,
         attachmentApiBase64: String?
@@ -490,24 +488,33 @@ class ChatViewModel(
             it.copy(
                 isStreaming = true,
                 streamingText = "",
-                streamingModelId = modelId
+                streamingModelId = preset.modelId
             )
         }
 
         val accumulator = StringBuilder()
         try {
-            openAiRepository.streamChatCompletion(
-                modelId = modelId,
+            aiRepository.streamChatCompletion(
+                preset = preset,
                 history = history,
                 latestUserPrompt = prompt,
                 latestAttachmentApiBase64 = attachmentApiBase64
             ).collect { event ->
                 when (event) {
-                    is OpenAiStreamEvent.Delta -> {
+                    is AiStreamEvent.Started -> {
+                        accumulator.setLength(0)
+                        _composerState.update {
+                            it.copy(
+                                streamingModelId = event.modelId,
+                                streamingText = ""
+                            )
+                        }
+                    }
+                    is AiStreamEvent.Delta -> {
                         accumulator.append(event.chunk)
                         _composerState.update { it.copy(streamingText = accumulator.toString()) }
                     }
-                    is OpenAiStreamEvent.Completed -> {
+                    is AiStreamEvent.Completed -> {
                         val finalAnswer = event.fullText.ifBlank { accumulator.toString() }.trim()
                         _composerState.update {
                             it.copy(isStreaming = false, streamingText = "")
@@ -518,7 +525,7 @@ class ChatViewModel(
                                 conversationId = conversationId,
                                 role = MessageRole.ASSISTANT,
                                 content = finalAnswer,
-                                modelId = modelId,
+                                modelId = event.modelId,
                                 messageType = MessageType.TEXT
                             )
                             saveResult.onSuccess { messageId ->
@@ -530,14 +537,24 @@ class ChatViewModel(
                     }
                 }
             }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
+        } catch (e: TimeoutCancellationException) {
+            Log.e(TAG, "Chat streaming timed out", e)
             _composerState.update {
                 it.copy(
                     isStreaming = false,
                     streamingText = "",
-                    errorMessage = e.localizedMessage ?: "Unable to reach OpenAI right now."
+                    errorMessage = "Response timed out. Please try again."
+                )
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.e(TAG, "Firebase AI streaming failed", e)
+            _composerState.update {
+                it.copy(
+                    isStreaming = false,
+                    streamingText = "",
+                    errorMessage = e.localizedMessage ?: "Unable to reach Corno AI right now."
                 )
             }
         }
@@ -547,11 +564,11 @@ class ChatViewModel(
         _composerState.update {
             it.copy(
                 isGeneratingImage = true,
-                streamingModelId = "dall-e-3"
+                streamingModelId = AiModelPreset.IMAGE_MODEL_ID
             )
         }
 
-        val result = openAiRepository.generateImage(prompt)
+        val result = aiRepository.generateImage(prompt)
         _composerState.update { it.copy(isGeneratingImage = false) }
 
         result.fold(
@@ -562,19 +579,18 @@ class ChatViewModel(
                     conversationId = conversationId,
                     role = MessageRole.ASSISTANT,
                     content = caption,
-                    modelId = "dall-e-3",
+                    modelId = generated.modelId,
                     messageType = MessageType.IMAGE_GENERATION,
-                    imageBase64 = generated.firestoreThumbnailBase64,
-                    revisedPrompt = generated.revisedPrompt
+                    imageBase64 = generated.firestoreThumbnailBase64
                 )
                 saveResult.onSuccess { msgId ->
                     if (preferences.value.autoReadResponses) {
-                        val spoken = generated.revisedPrompt ?: caption
-                        _autoReadEvents.tryEmit(msgId to "Image created. $spoken")
+                        _autoReadEvents.tryEmit(msgId to "Image created. $caption")
                     }
                 }
             },
             onFailure = { error ->
+                Log.e(TAG, "Image generation error", error)
                 _composerState.update {
                     it.copy(errorMessage = error.localizedMessage ?: "Image generation failed.")
                 }

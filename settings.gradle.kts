@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "SmartConversations"
+rootProject.name = "Corno AI"
 
 include(":app")

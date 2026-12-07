@@ -62,6 +62,10 @@ import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
 import com.example.R
 import com.example.auth.GoogleAuthClient
+import com.example.ui.theme.CornoElectricViolet
+import com.example.ui.theme.CornoLogoShowcaseBg
+import com.example.ui.theme.CornoLogoShowcaseEdge
+import com.example.ui.theme.CornoLuminousCyan
 
 @Composable
 fun AuthScreen(
@@ -130,24 +134,25 @@ fun AuthScreen(
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                // Editorial Eyebrow Brand Row
+                // Corno AI Eyebrow Brand Row
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Surface(
                         shape = CircleShape,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(34.dp)
+                        color = CornoLogoShowcaseBg,
+                        border = BorderStroke(1.dp, CornoLogoShowcaseEdge),
+                        modifier = Modifier.size(36.dp)
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Rounded.AutoAwesome,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimary,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
+                        Image(
+                            painter = painterResource(id = R.drawable.corno_ai_mark),
+                            contentDescription = null,
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(5.dp)
+                        )
                     }
                     Text(
                         text = stringResource(R.string.welcome_eyebrow),
@@ -156,22 +161,55 @@ fun AuthScreen(
                     )
                 }
 
-                // Editorial Hero Artwork Card
+                // Corno AI Brand Logo Showcase Card
                 Surface(
                     shape = RoundedCornerShape(24.dp),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    tonalElevation = 1.dp,
+                    color = CornoLogoShowcaseBg,
+                    border = BorderStroke(1.dp, CornoLogoShowcaseEdge),
+                    tonalElevation = 2.dp,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.img_editorial_hero_1796622842097),
-                        contentDescription = stringResource(R.string.auth_hero_content_desc),
-                        contentScale = ContentScale.Crop,
+                    Box(
                         modifier = Modifier
                             .fillMaxWidth()
                             .aspectRatio(16f / 9f)
                             .clip(RoundedCornerShape(24.dp))
-                    )
+                            .drawBehind {
+                                drawCircle(
+                                    brush = Brush.radialGradient(
+                                        colors = listOf(
+                                            CornoElectricViolet.copy(alpha = 0.28f),
+                                            CornoLogoShowcaseBg.copy(alpha = 0f)
+                                        ),
+                                        center = Offset(size.width * 0.25f, size.height * 0.25f),
+                                        radius = size.width * 0.6f
+                                    ),
+                                    radius = size.width * 0.6f,
+                                    center = Offset(size.width * 0.25f, size.height * 0.25f)
+                                )
+                                drawCircle(
+                                    brush = Brush.radialGradient(
+                                        colors = listOf(
+                                            CornoLuminousCyan.copy(alpha = 0.24f),
+                                            CornoLogoShowcaseBg.copy(alpha = 0f)
+                                        ),
+                                        center = Offset(size.width * 0.80f, size.height * 0.78f),
+                                        radius = size.width * 0.55f
+                                    ),
+                                    radius = size.width * 0.55f,
+                                    center = Offset(size.width * 0.80f, size.height * 0.78f)
+                                )
+                            }
+                            .padding(horizontal = 36.dp, vertical = 22.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.corno_ai_logo),
+                            contentDescription = stringResource(R.string.auth_hero_content_desc),
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
                 }
 
                 // Display Headline & Editorial Copy

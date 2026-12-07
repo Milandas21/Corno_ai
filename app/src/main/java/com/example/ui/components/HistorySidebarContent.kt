@@ -1,6 +1,7 @@
 package com.example.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -55,17 +57,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.data.model.AiModelPreset
 import com.example.data.model.Conversation
-import com.example.data.model.OpenAiModelPreset
 import com.example.data.model.ThemePreference
 import com.example.data.model.UiState
 import com.example.data.prefs.AppPreferences
+import com.example.ui.theme.CornoLogoShowcaseBg
+import com.example.ui.theme.CornoLogoShowcaseEdge
 import java.util.concurrent.TimeUnit
 
 @Composable
@@ -106,17 +112,18 @@ fun HistorySidebarContent(
             ) {
                 Surface(
                     shape = CircleShape,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(32.dp)
+                    color = CornoLogoShowcaseBg,
+                    border = BorderStroke(1.dp, CornoLogoShowcaseEdge),
+                    modifier = Modifier.size(36.dp)
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Rounded.AutoAwesome,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimary,
-                            modifier = Modifier.size(17.dp)
-                        )
-                    }
+                    Image(
+                        painter = painterResource(id = R.drawable.corno_ai_mark),
+                        contentDescription = null,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(5.dp)
+                    )
                 }
                 Text(
                     text = stringResource(R.string.app_name),
@@ -412,7 +419,7 @@ private fun ConversationHistoryItem(
     onDelete: () -> Unit
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
-    val preset = OpenAiModelPreset.fromId(conversation.modelId)
+    val preset = AiModelPreset.fromId(conversation.modelId)
 
     Surface(
         shape = RoundedCornerShape(14.dp),

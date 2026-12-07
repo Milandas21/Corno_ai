@@ -30,11 +30,11 @@ service cloud.firestore {
     }
 
     function isValidChatModel(modelId) {
-      return modelId is string && modelId in ['gpt-4o', 'gpt-4o-mini'];
+      return modelId is string && modelId in ['gemini-4-hydrogen', 'gemini-3.5-flash-lite', 'gpt-4o', 'gpt-4o-mini'];
     }
 
     function isValidMessageModel(modelId) {
-      return modelId is string && modelId in ['gpt-4o', 'gpt-4o-mini', 'dall-e-3'];
+      return modelId is string && modelId in ['gemini-4-hydrogen', 'gemini-3.5-flash-lite', 'gemini-nano-banana-2.1', 'gpt-4o', 'gpt-4o-mini', 'dall-e-3'];
     }
 
     function isValidTimestamp(ts) {

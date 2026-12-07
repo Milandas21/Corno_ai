@@ -7,7 +7,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import com.example.data.model.OpenAiModelPreset
+import com.example.data.model.AiModelPreset
 import com.example.data.model.ThemePreference
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -17,7 +17,7 @@ private val Context.userPreferencesDataStore: DataStore<Preferences> by preferen
 )
 
 data class AppPreferences(
-    val selectedModel: OpenAiModelPreset = OpenAiModelPreset.GPT_4O,
+    val selectedModel: AiModelPreset = AiModelPreset.GEMINI_4_HYDROGEN,
     val themePreference: ThemePreference = ThemePreference.SYSTEM,
     val autoReadResponses: Boolean = false
 )
@@ -27,13 +27,13 @@ class UserPreferencesRepository(context: Context) {
 
     val preferencesFlow: Flow<AppPreferences> = dataStore.data.map { prefs ->
         AppPreferences(
-            selectedModel = OpenAiModelPreset.fromId(prefs[KEY_MODEL_ID]),
+            selectedModel = AiModelPreset.fromId(prefs[KEY_MODEL_ID]),
             themePreference = ThemePreference.fromStorage(prefs[KEY_THEME]),
             autoReadResponses = prefs[KEY_AUTO_READ] ?: false
         )
     }
 
-    suspend fun setSelectedModel(preset: OpenAiModelPreset) {
+    suspend fun setSelectedModel(preset: AiModelPreset) {
         dataStore.edit { it[KEY_MODEL_ID] = preset.modelId }
     }
 

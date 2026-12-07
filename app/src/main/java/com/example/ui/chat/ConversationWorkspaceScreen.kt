@@ -82,8 +82,8 @@ import androidx.credentials.CredentialManager
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.auth.GoogleAuthClient
+import com.example.data.model.AiModelPreset
 import com.example.data.model.Conversation
-import com.example.data.model.OpenAiModelPreset
 import com.example.data.model.SyncStatus
 import com.example.data.model.UiState
 import com.example.speech.DictationEngine
@@ -270,15 +270,6 @@ fun ConversationWorkspaceScreen(
                         .fillMaxSize()
                         .padding(innerPadding)
                 ) {
-                    // API Key notice banner if key is still placeholder
-                    AnimatedVisibility(visible = !composerState.isApiKeyConfigured) {
-                        NoticeBanner(
-                            text = stringResource(R.string.error_missing_openai_key),
-                            isError = false,
-                            onDismiss = null
-                        )
-                    }
-
                     // Transient error / offline notice banner
                     AnimatedVisibility(
                         visible = composerState.errorMessage != null,
@@ -460,10 +451,10 @@ fun ConversationWorkspaceScreen(
 @Composable
 private fun WorkspaceTopBar(
     showMenuButton: Boolean,
-    selectedModel: OpenAiModelPreset,
+    selectedModel: AiModelPreset,
     syncStatus: SyncStatus,
     onOpenDrawer: () -> Unit,
-    onSelectModel: (OpenAiModelPreset) -> Unit,
+    onSelectModel: (AiModelPreset) -> Unit,
     onNewChat: () -> Unit
 ) {
     var modelMenuExpanded by remember { mutableStateOf(false) }
@@ -542,7 +533,7 @@ private fun WorkspaceTopBar(
                         expanded = modelMenuExpanded,
                         onDismissRequest = { modelMenuExpanded = false }
                     ) {
-                        OpenAiModelPreset.entries.forEach { preset ->
+                        AiModelPreset.entries.forEach { preset ->
                             DropdownMenuItem(
                                 text = {
                                     Column {

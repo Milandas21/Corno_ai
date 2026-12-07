@@ -1,15 +1,15 @@
 <resources>
-    <string name="app_name">SmartConversations</string>
+    <string name="app_name">Corno AI</string>
 
     <!-- Auth & Onboarding -->
-    <string name="auth_headline">Thoughtful AI,\nwherever you think.</string>
-    <string name="auth_subtitle">Real-time OpenAI text, photo analysis, image creation, and voice accessibility — cached offline and synced across your devices.</string>
+    <string name="auth_headline">Meet Corno AI,\nbuilt for clarity.</string>
+    <string name="auth_subtitle">Real-time streaming text, photo vision analysis, AI image creation, and voice accessibility — cached offline and synced across your devices.</string>
     <string name="auth_sign_in_google">Sign in with Google</string>
     <string name="auth_signing_in">Signing in…</string>
-    <string name="auth_feature_multimodal">GPT-4o streaming, vision &amp; DALL·E 3</string>
+    <string name="auth_feature_multimodal">Live Gemini streaming, vision &amp; Image Studio</string>
     <string name="auth_feature_voice">Voice dictation &amp; read-aloud</string>
     <string name="auth_feature_sync">Offline cache &amp; multi-device sync</string>
-    <string name="auth_hero_content_desc">Editorial warm stone and deep emerald artwork</string>
+    <string name="auth_hero_content_desc">Corno AI violet and cyan gradient spark logo</string>
 
     <!-- Navigation & Top Bar -->
     <string name="nav_open_drawer">Open conversations</string>
@@ -21,8 +21,8 @@
     <string name="nav_auto_read_desc">Automatically speak new answers aloud</string>
     <string name="nav_theme_label">Theme</string>
     <string name="nav_theme_system">System</string>
-    <string name="nav_theme_light">Warm Stone</string>
-    <string name="nav_theme_dark">Deep Forest</string>
+    <string name="nav_theme_light">Corno Mist</string>
+    <string name="nav_theme_dark">Midnight</string>
     <string name="nav_pinned_section">Pinned</string>
     <string name="nav_today_section">Today</string>
     <string name="nav_recent_section">Previous 7 Days</string>
@@ -35,14 +35,14 @@
     <string name="sync_status_offline">Offline · Saved locally</string>
 
     <!-- Chat Workspace -->
-    <string name="welcome_eyebrow">SMARTCONVERSATIONS</string>
-    <string name="welcome_greeting">What shall we explore today?</string>
-    <string name="welcome_subtitle">Ask anything, attach a photo for visual analysis, create artwork, or speak hands-free.</string>
-    <string name="composer_placeholder_chat">Message SmartConversations…</string>
-    <string name="composer_placeholder_image">Describe an image to create with DALL·E 3…</string>
+    <string name="welcome_eyebrow">CORNO AI</string>
+    <string name="welcome_greeting">What shall we create today?</string>
+    <string name="welcome_subtitle">Ask Corno AI anything, attach a photo for visual analysis, generate artwork, or speak hands-free.</string>
+    <string name="composer_placeholder_chat">Message Corno AI…</string>
+    <string name="composer_placeholder_image">Describe an image to create in Corno Studio…</string>
     <string name="composer_attach_photo">Attach photo for analysis</string>
     <string name="composer_create_image">Create image</string>
-    <string name="composer_image_mode_active">Image Studio · DALL·E 3</string>
+    <string name="composer_image_mode_active">Corno Image Studio</string>
     <string name="composer_voice_start">Start voice dictation</string>
     <string name="composer_voice_stop">Stop voice dictation</string>
     <string name="composer_send">Send message</string>
@@ -58,8 +58,8 @@
     <string name="message_read_aloud">Read response aloud</string>
     <string name="message_stop_reading">Stop reading aloud</string>
     <string name="message_you">You</string>
-    <string name="message_assistant">SmartConversations</string>
-    <string name="message_generating_image">Composing artwork with DALL·E 3…</string>
+    <string name="message_assistant">Corno AI</string>
+    <string name="message_generating_image">Composing artwork in Corno Studio (may take 30–60s)…</string>
     <string name="message_image_content_desc">Conversation image</string>
     <string name="message_close_lightbox">Close image preview</string>
 
@@ -77,6 +77,5 @@
 
     <!-- Errors & Notices -->
     <string name="error_offline_ai">You are offline. Your history is available locally, and new AI responses will work once reconnected.</string>
-    <string name="error_missing_openai_key">OpenAI API key is not configured. Add OPENAI_API_KEY in the AI Studio Secrets panel to enable live responses.</string>
     <string name="error_dismiss">Dismiss</string>
 </resources>

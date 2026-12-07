@@ -6,28 +6,32 @@ import com.google.firebase.firestore.DocumentId
 import com.google.firebase.firestore.IgnoreExtraProperties
 import com.google.firebase.firestore.ServerTimestamp
 
-enum class OpenAiModelPreset(
+enum class AiModelPreset(
     val modelId: String,
     val displayName: String,
     val shortBadge: String,
     val description: String
 ) {
-    GPT_4O(
-        modelId = "gpt-4o",
-        displayName = "GPT-4o",
-        shortBadge = "4o",
-        description = "Flagship reasoning, writing & vision"
+    GEMINI_4_HYDROGEN(
+        modelId = "gemini-4-hydrogen",
+        displayName = "Corno Pro",
+        shortBadge = "Pro",
+        description = "Flagship reasoning, writing & vision (Gemini 4)"
     ),
-    GPT_4O_MINI(
-        modelId = "gpt-4o-mini",
-        displayName = "GPT-4o mini",
-        shortBadge = "4o mini",
-        description = "Fast, lightweight everyday dialogue"
+    GEMINI_3_5_FLASH_LITE(
+        modelId = "gemini-3.5-flash-lite",
+        displayName = "Corno Fast",
+        shortBadge = "Fast",
+        description = "Ultra-fast everyday dialogue (Flash-Lite)"
     );
 
     companion object {
-        fun fromId(raw: String?): OpenAiModelPreset =
-            entries.firstOrNull { it.modelId == raw } ?: GPT_4O
+        const val IMAGE_MODEL_ID = "gemini-nano-banana-2.1"
+
+        fun fromId(raw: String?): AiModelPreset = when (raw) {
+            GEMINI_3_5_FLASH_LITE.modelId, "gpt-4o-mini" -> GEMINI_3_5_FLASH_LITE
+            else -> GEMINI_4_HYDROGEN
+        }
     }
 }
 
@@ -82,7 +86,7 @@ data class UserProfile(
     val userId: String = "",
     val displayName: String? = null,
     val email: String? = null,
-    val defaultModelId: String = OpenAiModelPreset.GPT_4O.modelId,
+    val defaultModelId: String = AiModelPreset.GEMINI_4_HYDROGEN.modelId,
     @ServerTimestamp val createdAt: Timestamp? = null,
     @ServerTimestamp val updatedAt: Timestamp? = null
 )
@@ -93,7 +97,7 @@ data class Conversation(
     @DocumentId val id: String = "",
     val userId: String = "",
     val title: String = "New Conversation",
-    val modelId: String = OpenAiModelPreset.GPT_4O.modelId,
+    val modelId: String = AiModelPreset.GEMINI_4_HYDROGEN.modelId,
     val lastMessagePreview: String = "",
     val pinned: Boolean = false,
     val messageCount: Long = 0L,
@@ -109,7 +113,7 @@ data class ChatMessage(
     val conversationId: String = "",
     val role: String = MessageRole.USER.wireValue,
     val content: String = "",
-    val modelId: String = OpenAiModelPreset.GPT_4O.modelId,
+    val modelId: String = AiModelPreset.GEMINI_4_HYDROGEN.modelId,
     val messageType: String = MessageType.TEXT.wireValue,
     val imageBase64: String? = null,
     val revisedPrompt: String? = null,

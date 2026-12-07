@@ -15,12 +15,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.ai.configureAppCheck
 import com.example.auth.observeCurrentUser
+import com.example.data.ai.FirebaseAiRepository
 import com.example.data.firestore.ChatHistoryRepository
 import com.example.data.firestore.FirestoreProvider
 import com.example.data.model.ThemePreference
 import com.example.data.network.NetworkMonitor
-import com.example.data.openai.OpenAiRepository
 import com.example.data.prefs.AppPreferences
 import com.example.data.prefs.UserPreferencesRepository
 import com.example.ui.auth.AuthScreen
@@ -33,6 +34,11 @@ import com.google.firebase.auth.auth
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // STEP 1: Configure App Check with launch intent before any UI, ViewModels, or Firebase operations
+        configureAppCheck(this, intent)
+
+        // STEP 2: Initialize edge-to-edge Compose UI
         enableEdgeToEdge()
         setContent {
             SmartConversationsRoot()
@@ -76,7 +82,7 @@ fun SmartConversationsRoot() {
                                 userDisplayName = user.displayName,
                                 userEmail = user.email,
                                 historyRepository = ChatHistoryRepository(db),
-                                openAiRepository = OpenAiRepository(),
+                                aiRepository = FirebaseAiRepository(),
                                 preferencesRepository = UserPreferencesRepository(app),
                                 networkMonitor = NetworkMonitor(app)
                             )

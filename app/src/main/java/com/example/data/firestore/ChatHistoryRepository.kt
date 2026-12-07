@@ -8,7 +8,7 @@ import com.example.data.model.Conversation
 import com.example.data.model.ConversationSnapshotBatch
 import com.example.data.model.MessageRole
 import com.example.data.model.MessageType
-import com.example.data.model.OpenAiModelPreset
+import com.example.data.model.AiModelPreset
 import com.google.firebase.Firebase
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
@@ -92,7 +92,7 @@ class ChatHistoryRepository(
         val path = "users/$userId"
         return try {
             val uid = requireUserId(userId)
-            val safeModel = OpenAiModelPreset.fromId(defaultModelId).modelId
+            val safeModel = AiModelPreset.fromId(defaultModelId).modelId
             val docRef = userDoc(uid)
             val snapshot = docRef.get().await()
             if (snapshot.exists()) {
@@ -195,7 +195,7 @@ class ChatHistoryRepository(
         val path = "users/$userId/conversations"
         return try {
             val uid = requireUserId(userId)
-            val safeModel = OpenAiModelPreset.fromId(modelId).modelId
+            val safeModel = AiModelPreset.fromId(modelId).modelId
             val safeTitle = sanitizeTitle(title)
             val safeContent = content.take(MAX_CONTENT_CHARS)
             val safePreview = buildPreview(safeContent, messageType)
@@ -256,7 +256,10 @@ class ChatHistoryRepository(
             val uid = requireUserId(userId)
             require(conversationId.isNotBlank()) { "Conversation ID cannot be blank." }
 
-            val safeMessageModel = if (modelId == "dall-e-3") "dall-e-3" else OpenAiModelPreset.fromId(modelId).modelId
+            val safeMessageModel = when (modelId) {
+                AiModelPreset.IMAGE_MODEL_ID, "dall-e-3" -> modelId
+                else -> AiModelPreset.fromId(modelId).modelId
+            }
             val safeContent = content.take(MAX_CONTENT_CHARS)
             val safePreview = buildPreview(safeContent, messageType)
             val safeImage = imageBase64?.takeIf { it.isNotBlank() && it.length <= MAX_IMAGE_BASE64_CHARS }
@@ -283,7 +286,7 @@ class ChatHistoryRepository(
                 "updatedAt" to FieldValue.serverTimestamp()
             )
             if (updatedConversationModelId != null) {
-                convUpdates["modelId"] = OpenAiModelPreset.fromId(updatedConversationModelId).modelId
+                convUpdates["modelId"] = AiModelPreset.fromId(updatedConversationModelId).modelId
             }
 
             val batch = db.batch()
@@ -362,7 +365,7 @@ class ChatHistoryRepository(
         return try {
             val uid = requireUserId(userId)
             require(conversationId.isNotBlank()) { "Conversation ID cannot be blank." }
-            val safeModel = OpenAiModelPreset.fromId(modelId).modelId
+            val safeModel = AiModelPreset.fromId(modelId).modelId
             conversationsCol(uid).document(conversationId)
                 .update(
                     mapOf(
