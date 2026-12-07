@@ -1,0 +1,144 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and cross-device preferences metadata.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Optional Google account display name."
+        },
+        "email": {
+          "type": "string",
+          "description": "Optional Google account email address."
+        },
+        "defaultModelId": {
+          "type": "string",
+          "enum": ["gpt-4o", "gpt-4o-mini"],
+          "description": "Preferred OpenAI chat model preset synced across devices."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp()) when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp()) when profile was last updated."
+        }
+      },
+      "required": ["userId", "defaultModelId", "createdAt", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "A user-owned AI conversation thread synced across devices with offline caching.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID matching the parent user document."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short descriptive title of the conversation."
+        },
+        "modelId": {
+          "type": "string",
+          "enum": ["gpt-4o", "gpt-4o-mini"],
+          "description": "Selected OpenAI chat model for this conversation."
+        },
+        "lastMessagePreview": {
+          "type": "string",
+          "description": "Preview snippet of the most recent message."
+        },
+        "pinned": {
+          "type": "boolean",
+          "description": "Whether the conversation is pinned to the top of history."
+        },
+        "messageCount": {
+          "type": "integer",
+          "description": "Total number of messages stored in this conversation."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp()) when the conversation was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp()) when the conversation was last active."
+        }
+      },
+      "required": ["userId", "title", "modelId", "lastMessagePreview", "pinned", "messageCount", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "A single text, vision, or AI-generated image message belonging to a conversation.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID matching the ancestor user document."
+        },
+        "conversationId": {
+          "type": "string",
+          "description": "Parent conversation document ID."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "assistant"],
+          "description": "Message author role."
+        },
+        "content": {
+          "type": "string",
+          "description": "Text content or prompt caption of the message."
+        },
+        "modelId": {
+          "type": "string",
+          "enum": ["gpt-4o", "gpt-4o-mini", "dall-e-3"],
+          "description": "OpenAI model used for this message."
+        },
+        "messageType": {
+          "type": "string",
+          "enum": ["text", "vision", "image_generation"],
+          "description": "Modality classification of this message."
+        },
+        "imageBase64": {
+          "type": "string",
+          "description": "Optional compressed JPEG base64 thumbnail for cross-device vision or generated image display."
+        },
+        "revisedPrompt": {
+          "type": "string",
+          "description": "Optional DALL-E 3 revised prompt returned alongside generated images."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp()) when the message was created."
+        }
+      },
+      "required": ["userId", "conversationId", "role", "content", "modelId", "messageType", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user private profile and default OpenAI model preference."
+    },
+    "/users/{userId}/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Private conversation threads owned by {userId}."
+    },
+    "/users/{userId}/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Ordered message stream belonging to {conversationId} under {userId}."
+    }
+  }
+}

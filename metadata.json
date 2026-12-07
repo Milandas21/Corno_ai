@@ -1,0 +1,6 @@
+{
+  "name": "SmartConversations",
+  "description": "AI chat companion powered by the OpenAI API with real-time streaming, vision analysis, AI image generation, voice-to-text, read-aloud accessibility, and offline cross-device sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
